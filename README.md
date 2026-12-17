@@ -19,10 +19,10 @@ Later (out of scope for now): <ideas we have parked>
 ## Team (roles rotate every 3 weeks)
 | Name | GitHub | Role (weeks 1-3) |
 |------|--------|------------------|
-|      | @      | Project manager  |
-|      | @      | Lead developer   |
-|      | @      | Tester           |
-|      | @      | Documentation lead |
+|OBED    | @      | Project manager  |
+|SOMAILA  | @      | Lead developer   |
+|REBECCA      | @      | Tester           |
+|PAUL    | @      | Documentation lead |
 
 ## Process model
 <Model> - see docs/02-process-model/process-model.md
