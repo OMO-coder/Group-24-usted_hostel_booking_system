@@ -90,6 +90,8 @@ $h = $pdo->prepare('SELECT * FROM payments WHERE booking_id=? ORDER BY created_a
 $h->execute([$bookingId]);
 $history = $h->fetchAll();
 $statusClass = ['successful' => 'confirmed', 'pending' => 'available', 'failed' => 'cancelled', 'refunded' => 'full'];
+// Labels for the history table (Paystack is not in the manual form above).
+$allMethods = $methods + ['paystack' => 'Paystack (card / mobile money)'];
 
 $pageTitle = 'Payment';
 require __DIR__ . '/includes/header.php';
@@ -124,12 +126,23 @@ require __DIR__ . '/includes/header.php';
     <button class="btn primary full">Pay now</button>
   </form>
   <p class="small-note">Demonstration mode: mobile money payments are simulated and no real money is charged.</p>
+  <?php require_once __DIR__ . '/includes/paystack.php'; if (paystack_is_configured()): ?>
+  <hr>
+  <h3>Or pay with Paystack</h3>
+  <p class="muted">Card or mobile money on Paystack's secure page. Test mode: no real money is charged.</p>
+  <form method="post" action="<?= BASE_URL ?>/paystack_start.php">
+    <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
+    <input type="hidden" name="booking_id" value="<?= (int)$b['id'] ?>">
+    <label>Amount (GH₵)<input type="number" name="amount" min="1" max="<?= e((string)$balance) ?>" step="0.01" value="<?= e((string)$balance) ?>" required></label>
+    <button class="btn secondary full">Pay with Paystack</button>
+  </form>
+  <?php endif; ?>
 <?php endif; ?>
 </section>
 
 <section class="card"><h2>Payment history</h2>
 <div class="table-wrap"><table><thead><tr><th>Reference</th><th>Method</th><th>Amount</th><th>Date</th><th>Status</th></tr></thead><tbody>
-<?php foreach ($history as $p): ?><tr><td><b><?= e($p['payment_code']) ?></b></td><td><?= e($methods[$p['method']] ?? $p['method']) ?><small><?= e($p['reference']) ?></small></td><td><?= money($p['amount']) ?></td><td><?= e(date('d M Y, H:i', strtotime($p['created_at']))) ?></td><td><span class="status <?= e($statusClass[$p['status']] ?? 'full') ?>"><?= strtoupper(e($p['status'])) ?></span></td></tr><?php endforeach; ?>
+<?php foreach ($history as $p): ?><tr><td><b><?= e($p['payment_code']) ?></b></td><td><?= e($allMethods[$p['method']] ?? $p['method']) ?><small><?= e($p['reference']) ?></small></td><td><?= money($p['amount']) ?></td><td><?= e(date('d M Y, H:i', strtotime($p['created_at']))) ?></td><td><span class="status <?= e($statusClass[$p['status']] ?? 'full') ?>"><?= strtoupper(e($p['status'])) ?></span></td></tr><?php endforeach; ?>
 <?php if (!$history): ?><tr><td colspan="5" class="empty-cell">No payments made yet.</td></tr><?php endif; ?>
 </tbody></table></div></section>
 </div>
