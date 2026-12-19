@@ -1,75 +1,63 @@
-# USTED Hostel Booking and Management System
+# Group 24: USTED Hostel Management System
 
-A PHP + MySQL academic project prototype for university-owned hostel accommodation.
+> Students can browse university hostels, book a room or bed and pay their fees online, so that accommodation is allocated fairly, quickly and without queues, while administrators see every booking and payment in one place.
 
-## Features
-- Student registration, login and dashboard
-- Hostel directory and room listings
-- Automatic first-come, first-served booking
-- Supports whole-room booking and individual-bed booking
-- Database transaction and row locking to reduce double-booking risk
-- Student booking history and cancellation
-- Admin dashboard, hostel management, room inventory and booking reports
-- In-app notifications
-- Optional Twilio SMS integration hook
+## The problem
+Students looking for hostel accommodation often have to queue at the hostel office, ask around for free rooms and depend on paper lists or phone calls. They cannot easily see which rooms or beds are still free, two students can be promised the same space, and the office has no single record of who booked and who has paid. This costs students time and causes disputes, and it makes the administrators' work slow and error-prone.
 
-## Requirements
-- Windows laptop
-- XAMPP (Apache + MySQL)
-- PHP 8.0 or later recommended
-- MySQL/MariaDB with InnoDB support
-- Modern web browser
+## Core features
+1. **Accounts and roles** - students register and sign in; administrators manage the system - see docs/03-requirements/accounts-and-roles.md
+2. **Hostel and room directory with live availability** - see docs/03-requirements/hostel-directory.md
+3. **Automatic first-come, first-served booking** (whole room or individual bed, one active booking per student, cancellation) - see docs/03-requirements/booking.md
+4. **Payments** (full or instalments; mobile money, bank deposit or Paystack in test mode; admin confirmation and refunds) - see docs/03-requirements/payments.md
+5. **Administration and reports** (add hostels and rooms, view all bookings and payments) - see docs/03-requirements/admin-and-reports.md
 
-## Installation with XAMPP
-1. Extract the ZIP file.
-2. Copy the folder `usted_hostel_booking_system` into `C:\xampp\htdocs\`.
-3. Open XAMPP Control Panel and start **Apache** and **MySQL**.
-4. Open `http://localhost/phpmyadmin`.
-5. Choose **Import**, select `database.sql` from this folder and import it.
-6. Open `config.php`. The default settings are for XAMPP:
-   - DB_HOST: `127.0.0.1`
-   - DB_NAME: `usted_hostel_db`
-   - DB_USER: `root`
-   - DB_PASS: blank
-   If your MySQL has a password, enter it in DB_PASS.
-7. Visit `http://localhost/usted_hostel_booking_system/setup.php`.
-8. Sign in using:
-   - Email: `admin@usted.edu.gh`
-   - Password: `Admin@123`
-9. After setup, delete or rename `setup.php` and change the default administrator password by updating the account through a secure password-management process. Do not use the default password in a live deployment.
-10. Add the verified university-owned hostel names and rooms from the admin dashboard.
+Later (out of scope for now): password reset by email, editing and deactivating hostels and users, booking date ranges and waiting lists, PDF receipts, a real production payment gateway, a mobile app.
 
-## Student test
-1. Register a student account using a unique student ID and email.
-2. Sign in as the administrator and add a hostel.
-3. Add rooms under that hostel.
-4. Choose `Individual beds in shared room` to allow multiple students to book separate beds, or `Entire room` for one reservation per room.
-5. Sign out and sign in as a student.
-6. Browse hostels, open the room list and click **Book now**.
-7. Open **My bookings** to view the booking reference or cancel the reservation.
+## External service and data
+- External service: **Paystack** payment gateway (test mode). A payment is recorded only after the server verifies it with Paystack. Simulated mobile money and bank deposit (confirmed by an administrator) are also available. No real money is charged. An optional Twilio SMS hook also exists in the code.
+- Data stored: users (students and admins), hostels, rooms, bookings, payments, notifications (MySQL database).
 
-## Booking logic
-- A student must be signed in.
-- One active confirmed booking per student is enforced by the application.
-- The application locks the student and room rows inside a database transaction.
-- For whole-room booking, only one confirmed reservation can exist for that room.
-- For bed booking, the application assigns the first unoccupied bed number.
-- A successful reservation is confirmed immediately and an in-app notification is created.
-- Cancellation changes the booking status and releases the room/bed for future reservations.
+## Team (roles rotate every 3 weeks)
+| Name | GitHub | Role (weeks 1-3) |
+|------|--------|------------------|
+| Obed | @OMO-coder | Project manager |
+| Somaila | @ | Lead developer |
+| Rebecca | @ | Tester |
+| Paul | @ | Documentation lead |
 
-## Optional SMS integration
-The project includes an optional Twilio integration hook in `includes/functions.php`. To enable real SMS, add these constants to `config.php` using credentials from a Twilio account and ensure PHP cURL is enabled:
-```php
-define('TWILIO_SID', 'your_account_sid');
-define('TWILIO_TOKEN', 'your_auth_token');
-define('TWILIO_FROM', '+10000000000');
+The rotation plan for weeks 4-8 is in docs/02-process-model/process-model.md.
+
+## Process model
+Scrum (agile, four two-week sprints) - see docs/02-process-model/process-model.md
+
+## Documentation
+| Folder | Contents |
+|--------|----------|
+| docs/01-proposal | Problem statement, member profiles |
+| docs/02-process-model | Process model justification, sprint plan and role rotation |
+| docs/03-requirements | SRS, requirements per feature, elicitation notes |
+| docs/04-uml | UML diagrams (use case, class, activity, sequence) |
+| docs/05-design | Design document |
+| docs/06-testing | Test plan with results (automated tests are in `tests/`) |
+| docs/07-project-management | Risk register and sprint plans |
+| docs/08-final | Final presentation and individual reflections |
+
+## How to run
+Requirements: Windows or Linux, XAMPP (Apache, PHP 8 and MySQL/MariaDB), a modern browser.
+
+1. Copy this folder into `C:\xampp\htdocs\` and name it `usted_hostel_booking_system`.
+2. Start **Apache** and **MySQL** in the XAMPP Control Panel.
+3. Open `http://localhost/phpmyadmin`, click **Import** and import `database.sql`.
+4. Copy `config.sample.php` to `config.php`. The defaults suit XAMPP. If your MySQL uses another port (for example 3307), set `DB_HOST` to `'127.0.0.1;port=3307'`.
+5. Optional, for Paystack: create a free Paystack account, copy the **Test Secret Key** into `PAYSTACK_SECRET_KEY` in `config.php` (never commit it), and run `database_paystack_migration.sql` if you imported an older `database.sql`. Steps: docs/05-design/paystack-integration-guide.md.
+6. Open `http://localhost/usted_hostel_booking_system/setup.php` once to create the administrator account (`admin@usted.edu.gh`, default password `Admin@123`). **Change the password immediately and delete `setup.php` afterwards.**
+7. Sign in as the administrator, add a hostel and a room, then register a student account to try a booking and a payment.
+
+Run the automated tests (needs the database from step 3):
 ```
-A student phone number must be stored in international format. Without these values, the system uses in-app notifications only. Do not put real API credentials in a public GitHub repository.
+C:\xampp\php\php.exe tests\run_tests.php
+```
+Expected last line: `Result: 37 passed, 0 failed`.
 
-## Important academic-project notes
-- This is a functional prototype, not an official USTED platform.
-- Only add hostel names, room details, prices, allocation conditions and cancellation policies after checking official university information.
-- The sample administrator and room/hostel records are not real university data.
-- The prototype does not process real accommodation payments.
-- Before public deployment, add password reset, email verification, rate limiting, audit logging, stricter admin user management, HTTPS, backup automation and a university-approved privacy policy.
-- Test simultaneous booking attempts with at least two student accounts before demonstration.
+This is an academic prototype. Hostel names, rooms and prices are sample data, and payments are simulated.
