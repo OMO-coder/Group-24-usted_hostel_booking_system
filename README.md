@@ -25,6 +25,7 @@ Later (out of scope for now): password reset by email, editing and deactivating 
 | Somaila | @ | Lead developer |
 | Rebecca | @ | Tester |
 | Paul | @ | Documentation lead |
+| Emmanuel| @ | 
 
 The rotation plan for weeks 4-8 is in docs/02-process-model/process-model.md.
 
